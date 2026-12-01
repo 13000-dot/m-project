@@ -1,13 +1,26 @@
+import base64
 import html
 import random
 from datetime import datetime
+from pathlib import Path
 
 import streamlit as st
+from PIL import Image
+
+# ─────────────────────────── الشعار ───────────────────────────
+LOGO_PATH = Path(__file__).parent / "logo.png"
+
+try:
+    LOGO_ICON = Image.open(LOGO_PATH)
+    LOGO_B64 = base64.b64encode(LOGO_PATH.read_bytes()).decode()
+except Exception:  # لو لم يوجد الملف يستمر الموقع بدون شعار
+    LOGO_ICON = "📝"
+    LOGO_B64 = ""
 
 # ─────────────────────────── إعدادات الصفحة ───────────────────────────
 st.set_page_config(
-    page_title="بطاقة تفاعلية | IF / ELIF / ELSE",
-    page_icon="📝",
+    page_title="فكّر أولاً | IF / ELIF / ELSE",
+    page_icon=LOGO_ICON,
     layout="centered",
 )
 
@@ -111,6 +124,7 @@ code, pre, pre * { font-family: 'Consolas', 'Courier New', monospace !important;
 
 /* العنوان */
 .hero { text-align: center; margin-bottom: 14px; direction: rtl; }
+.hero .logo { display: block; margin: 0 auto 10px auto; width: 90px; height: auto; }
 .hero h1 { font-size: 30px; font-weight: 800; color: #1f242d; margin: 0; }
 .hero p  { font-size: 15px; font-weight: 600; color: #5a6275; margin: 4px 0 0 0; }
 
@@ -267,10 +281,16 @@ if "result" not in st.session_state:
     st.session_state.result = None
 
 # ─────────────────────────── العنوان ───────────────────────────
+logo_html = (
+    f'<img class="logo" src="data:image/png;base64,{LOGO_B64}" alt="شعار فكّر أولاً">'
+    if LOGO_B64
+    else ""
+)
 st.markdown(
-    """
+    f"""
 <div class="hero">
-    <h1>📝 بطاقة تفاعلية: الجمل الشرطية</h1>
+    {logo_html}
+    <h1>بطاقة تفاعلية: الجمل الشرطية</h1>
     <p>تعلّمي IF / ELIF / ELSE من مواقف الحياة الواقعية ثم شاهدي الكود وهو يُنفَّذ</p>
 </div>
 """,
